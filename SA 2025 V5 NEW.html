@@ -1,0 +1,2092 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SELF AUDIT</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Library for handling Excel files -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- Library for Chart/Graph -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Plugin for Chart Data Labels -->
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+        }
+        .card {
+            background-color: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            transition: all 0.3s ease;
+        }
+        .tab-button {
+            transition: all 0.3s ease;
+            border-bottom: 2px solid transparent;
+            padding-bottom: 0.75rem;
+            margin-bottom: -1px;
+        }
+        .tab-button.active {
+            color: #2563eb;
+            border-bottom-color: #2563eb;
+            font-weight: 600;
+        }
+        .btn {
+            transition: all 0.3s ease;
+        }
+        .btn-primary {
+            background-color: #2563eb;
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #1d4ed8;
+        }
+        .btn-secondary {
+            background-color: #4f46e5;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background-color: #4338ca;
+        }
+        .btn-success {
+             background-color: #16a34a;
+             color: white;
+        }
+        .btn-success:hover {
+            background-color: #15803d;
+        }
+        .btn-info {
+            background-color: #0d9488; /* Teal-600 */
+            color: white;
+        }
+        .btn-info:hover {
+            background-color: #0f766e; /* Teal-700 */
+        }
+        .btn-danger {
+            background-color: #dc2626;
+            color: white;
+        }
+        .btn-danger:hover {
+            background-color: #b91c1c;
+        }
+        .score-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+        .score-green {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+        .score-yellow {
+            background-color: #fef9c3;
+            color: #854d0e;
+        }
+        .score-red {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+        .modal-overlay {
+            transition: opacity 0.3s ease;
+        }
+        .sortable-header {
+            cursor: pointer;
+        }
+        .sortable-header:hover {
+            background-color: #f9fafb;
+        }
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            border: 1px solid #e5e7eb;
+            background-color: #f9fafb;
+            color: #374151;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .filter-btn:hover {
+            background-color: #f3f4f6;
+        }
+        .filter-btn.active {
+            background-color: #2563eb;
+            color: white;
+            border-color: #2563eb;
+        }
+        .clickable-chart {
+            cursor: pointer;
+        }
+        .clickable-row {
+            cursor: pointer;
+        }
+        .lang-btn {
+            border: 1px solid #d1d5db;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.375rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .lang-btn.active {
+            background-color: #2563eb;
+            color: white;
+            border-color: #2563eb;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-7xl mx-auto">
+        <!-- Header -->
+        <header class="flex justify-between items-start mb-6">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-bold text-gray-800" data-lang-key="app_title">SELF AUDIT</h1>
+                <p class="text-gray-500" data-lang-key="app_subtitle">Sistem Monitoring Self Audit Program Bulanan</p>
+            </div>
+            <div class="flex items-center gap-4">
+                 <div class="flex items-center border rounded-lg p-1 bg-gray-100">
+                    <button id="lang-id" class="lang-btn">ID</button>
+                    <button id="lang-en" class="lang-btn">EN</button>
+                </div>
+                <div class="card p-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-check-square"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+                </div>
+            </div>
+        </header>
+
+        <!-- Stat Cards -->
+        <div id="stat-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-6"></div>
+
+        <!-- Main Content -->
+        <div class="card p-4 sm:p-6">
+            <!-- Tabs -->
+            <div class="border-b border-gray-200 mb-6">
+                <nav id="tabs-container" class="flex space-x-2 md:space-x-4" aria-label="Tabs">
+                    <button id="tab-self-audit" class="tab-button active py-3 px-4 font-medium text-gray-600 hover:text-blue-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block mr-2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                        <span data-lang-key="tab_self_audit">Self Audit</span>
+                    </button>
+                     <button id="tab-analytics" class="tab-button py-3 px-4 font-medium text-gray-600 hover:text-blue-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block mr-2"><path d="M23 6l-9.5 9.5-5-5L1 18"></path><polyline points="17 6 23 6 23 12"></polyline></svg>
+                        <span data-lang-key="tab_analytics">Analytics</span>
+                    </button>
+                    <button id="tab-matrix" class="tab-button py-3 px-4 font-medium text-gray-600 hover:text-blue-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block mr-2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="3" y1="15" x2="21" y2="15"></line><line x1="9" y1="3" x2="9" y2="21"></line><line x1="15" y1="3" x2="15" y2="21"></line></svg>
+                        <span data-lang-key="tab_matrix">Matrix</span>
+                    </button>
+                    <button id="tab-manajemen-data" class="tab-button py-3 px-4 font-medium text-gray-600 hover:text-blue-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block mr-2"><path d="M3 3v18h18"></path><path d="m19 9-5 5-4-4-3 3"></path></svg>
+                        <span data-lang-key="tab_data_management">Manajemen Data</span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Tab Content: Self Audit -->
+            <div id="content-self-audit">
+                <form id="audit-form">
+                    <h2 class="text-xl font-bold text-blue-700 mb-4"><span data-lang-key="self_audit_program">Self Audit Program</span> - <span id="audit-month-year"></span></h2>
+
+                    <!-- Moved Buttons -->
+                    <div class="flex flex-wrap gap-4 mb-6 p-4 border rounded-lg bg-gray-50">
+                        <button type="button" id="export-template-btn" class="btn btn-info py-2 px-4 rounded-lg shadow-sm">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block mr-1"><path d="M4 7V4a2 2 0 0 1 2-2h8.5L20 7.5V20a2 2 0 0 1-2 2h-4"></path><polyline points="14 2 14 8 20 8"></polyline><path d="M9 14l-4-4l4-4"></path><path d="M5 10h8"></path></svg>
+                            <span data-lang-key="export_template">Export Template</span>
+                        </button>
+                         <button type="button" id="export-data-btn" class="btn btn-success py-2 px-4 rounded-lg shadow-sm">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block mr-1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                            <span data-lang-key="export_all_data">Export Semua Data</span>
+                        </button>
+                        <button type="button" id="import-audit-data-btn" class="btn btn-secondary py-2 px-4 rounded-lg shadow-sm">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block mr-1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 14 12 9 7 14"></polyline><line x1="12" y1="9" x2="12" y2="21"></line></svg>
+                            <span data-lang-key="import_audit_data">Import Data Audit</span>
+                        </button>
+                        <button type="button" id="delete-all-data" class="btn btn-danger py-2 px-4 rounded-lg shadow-sm ml-auto">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block mr-1"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                            <span data-lang-key="delete_all_data">Hapus Semua Data</span>
+                        </button>
+                        <input type="file" id="import-audit-file" class="hidden" accept=".xlsx, .xls">
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                        <div class="space-y-4">
+                            <div>
+                                <label for="bulan" class="block text-sm font-medium text-gray-700 mb-1" data-lang-key="month">Bulan *</label>
+                                <select id="bulan" name="bulan" required class="w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"></select>
+                            </div>
+                            <div>
+                                <label for="kategori" class="block text-sm font-medium text-gray-700 mb-1" data-lang-key="category">Kategori *</label>
+                                <select id="kategori" name="kategori" required class="w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+                                    <option value="" data-lang-key="select_category">Pilih kategori</option>
+                                    <option value="CCS">CCS</option>
+                                    <option value="DM">DM</option>
+                                    <option value="HO">HO</option>
+                                </select>
+                            </div>
+                             <div>
+                                <label for="lokasi" class="block text-sm font-medium text-gray-700 mb-1" data-lang-key="location">Lokasi *</label>
+                                <select id="lokasi" name="lokasi" required class="w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+                                    <option value="" data-lang-key="select_location">Pilih lokasi</option>
+                                    <option value="JAKARTA">JAKARTA</option>
+                                    <option value="SEMARANG">SEMARANG</option>
+                                    <option value="YOGYA">YOGYA</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="space-y-4">
+                            <div>
+                                <label for="dept-pj" class="block text-sm font-medium text-gray-700 mb-1" data-lang-key="dept_pj">Dept/PJ *</label>
+                                <input type="text" id="dept-pj" name="dept-pj" data-lang-key-placeholder="placeholder_dept" required class="w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label for="nama-pic" class="block text-sm font-medium text-gray-700 mb-1" data-lang-key="pic_name">Nama PIC *</label>
+                                <input type="text" id="nama-pic" name="nama-pic" data-lang-key-placeholder="placeholder_pic" required class="w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                        </div>
+                    </div>
+
+                    <h3 class="text-lg font-semibold text-gray-800 border-t pt-6 mb-4" data-lang-key="audit_questions">Pertanyaan Audit</h3>
+                    <div id="questions-container" class="space-y-6"></div>
+
+                    <div class="mt-8 pt-6 border-t flex justify-end">
+                        <button type="submit" class="btn btn-primary font-bold py-2 px-6 rounded-lg shadow-md hover:shadow-lg">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block mr-2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                            <span data-lang-key="save_audit">Simpan Audit</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Tab Content: Analytics -->
+            <div id="content-analytics" class="hidden">
+                <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 mb-8">
+                    <div class="card p-4 xl:col-span-1">
+                        <h4 class="font-semibold text-gray-700 mb-3" data-lang-key="select_year">Pilih Tahun</h4>
+                        <div id="analytics-year-filter" class="flex flex-wrap gap-2"></div>
+                    </div>
+                    <div class="card p-4 xl:col-span-2">
+                        <h4 class="font-semibold text-gray-700 mb-3" data-lang-key="select_month_multi">Pilih Bulan (Bisa lebih dari satu)</h4>
+                        <div id="analytics-month-filter" class="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-12 gap-2"></div>
+                    </div>
+                </div>
+
+                <h3 class="text-lg font-semibold text-gray-800 mb-4" data-lang-key="stats_by_filter">Statistik Berdasarkan Filter</h3>
+                <div id="analytics-stat-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8"></div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="card p-6">
+                        <h3 class="font-semibold mb-4" data-lang-key="score_distribution">Distribusi Score Audit</h3>
+                        <canvas id="scoreDistributionChart" class="clickable-chart"></canvas>
+                    </div>
+                    <div class="card p-6">
+                        <h3 class="font-semibold mb-4" data-lang-key="monthly_trend">Trend Score Bulanan (Satu Tahun)</h3>
+                        <canvas id="monthlyTrendChart" class="clickable-chart"></canvas>
+                    </div>
+                    <div class="card p-6 lg:col-span-2">
+                        <h3 class="font-semibold mb-4" data-lang-key="compliance_summary">Ringkasan Kepatuhan per Kategori</h3>
+                        <p class="text-sm text-gray-500 mb-4" data-lang-key="compliance_summary_desc">Ringkasan temuan dan kepatuhan per Kategori.</p>
+                        <div id="category-analysis-table-container">
+                             <div class="flex items-center text-xs font-bold text-gray-500 uppercase p-2 rounded-t-lg bg-gray-50 border-b">
+                                <div class="w-1/4" data-lang-key="category">Kategori</div>
+                                <div class="w-1/4 text-center" data-lang-key="total_findings">Total Temuan</div>
+                                <div class="w-1/4 text-center" data-lang-key="total_compliant">Total Sesuai</div>
+                                <div class="w-1/4 text-center" data-lang-key="compliance_rate">Tingkat Kepatuhan</div>
+                            </div>
+                            <div id="category-analysis-table-body"></div>
+                        </div>
+                    </div>
+                    <div class="card p-6">
+                        <h3 class="font-semibold text-green-600 mb-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block mr-2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                            <span data-lang-key="top5_highest_scores">Top 5 Score Tertinggi</span>
+                        </h3>
+                        <div id="top-5-list" class="space-y-3"></div>
+                    </div>
+                    <div class="card p-6">
+                         <h3 class="font-semibold text-red-600 mb-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block mr-2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                            <span data-lang-key="top5_lowest_scores">Top 5 Score Terendah</span>
+                        </h3>
+                        <div id="bottom-5-list" class="space-y-3"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Content: Matrix -->
+            <div id="content-matrix" class="hidden">
+                <h2 class="text-xl font-bold text-blue-700 mb-4" data-lang-key="monthly_progress_summary">Ringkasan Progres Bulanan</h2>
+                <p class="text-gray-500 mb-6" data-lang-key="monthly_progress_subtitle">Lihat progres penyelesaian audit untuk setiap periode.</p>
+                
+                <div class="overflow-x-auto mb-8">
+                    <table class="min-w-full bg-white">
+                        <thead>
+                            <tr class="bg-gray-50">
+                                <th class="py-3 px-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" data-lang-key="matrix_audit_period">Periode Audit</th>
+                                <th class="py-3 px-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" data-lang-key="matrix_submitted_total">Auditee Submitted / Total Questions</th>
+                                <th class="py-3 px-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" data-lang-key="matrix_avg_score">Average Score</th>
+                                <th class="py-3 px-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" data-lang-key="matrix_highest">Highest</th>
+                                <th class="py-3 px-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" data-lang-key="matrix_lowest">Lowest</th>
+                            </tr>
+                        </thead>
+                        <tbody id="matrix-table-body" class="bg-white divide-y divide-gray-200">
+                            <!-- Matrix data will be generated here -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="border-t pt-8">
+                    <div class="flex flex-wrap gap-4 mb-6">
+                        <div class="card p-4 w-full">
+                             <label for="matrix-month-filter" class="block text-sm font-medium text-gray-700 mb-2" data-lang-key="select_month">Pilih Bulan</label>
+                             <select id="matrix-month-filter" class="w-full md:w-1/3 p-2 border border-gray-300 rounded-md shadow-sm"></select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div class="card p-6">
+                            <h3 class="font-semibold mb-4" data-lang-key="by_category">By Category</h3>
+                            <canvas id="matrix-bar-chart" class="clickable-chart"></canvas>
+                        </div>
+                        <div class="card p-6">
+                            <h3 class="font-semibold mb-4" data-lang-key="incorrect_answer_analysis">Incorrect Answer Analysis</h3>
+                            <div class="mx-auto w-full" style="position: relative; height:40vh;">
+                                <canvas id="matrix-doughnut-chart" class="clickable-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Content: Manajemen Data -->
+            <div id="content-manajemen-data" class="hidden">
+                 <!-- Data Management Filters -->
+                <div class="card p-4 mb-6">
+                    <h4 class="font-semibold text-gray-700 mb-3" data-lang-key="select_month_multi">Pilih Bulan (Bisa lebih dari satu)</h4>
+                    <div id="management-month-filter" class="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-12 gap-2">
+                        <!-- Month buttons will be generated by JS -->
+                    </div>
+                </div>
+
+                 <!-- Data Audit Section -->
+                <div class="mb-10">
+                    <h2 class="text-xl font-bold text-blue-700 mb-4" data-lang-key="audit_data_summary">Ringkasan Data Audit</h2>
+                    <div id="management-stat-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-6"></div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full bg-white">
+                            <thead id="management-table-head" class="bg-gray-50">
+                                <tr>
+                                    <th data-sort-key="bulan" class="sortable-header py-3 px-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"><span data-lang-key="month">Bulan</span><span id="sort-indicator-bulan"></span></th>
+                                    <th data-sort-key="kategori" class="sortable-header py-3 px-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"><span data-lang-key="category">Kategori</span><span id="sort-indicator-kategori"></span></th>
+                                    <th data-sort-key="dept" class="sortable-header py-3 px-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"><span data-lang-key="dept_pj">Dept/PJ</span><span id="sort-indicator-dept"></span></th>
+                                    <th data-sort-key="lokasi" class="sortable-header py-3 px-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"><span data-lang-key="location">Lokasi</span><span id="sort-indicator-lokasi"></span></th>
+                                    <th data-sort-key="pic" class="sortable-header py-3 px-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"><span data-lang-key="pic_name">Nama PIC</span><span id="sort-indicator-pic"></span></th>
+                                    <th data-sort-key="score" class="sortable-header py-3 px-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"><span data-lang-key="score">Score</span><span id="sort-indicator-score"></span></th>
+                                </tr>
+                            </thead>
+                            <tbody id="audit-data-table" class="bg-white divide-y divide-gray-200"></tbody>
+                        </table>
+                    </div>
+                    <div id="no-data-message" class="text-center py-10 text-gray-500 hidden">
+                    </div>
+                </div>
+
+                <!-- Question Management Section -->
+                <div class="border-t pt-8">
+                    <h2 class="text-xl font-bold text-blue-700 mb-4" data-lang-key="question_management">Manajemen Pertanyaan Audit</h2>
+                     <div class="flex flex-wrap gap-4 mb-6">
+                        <button type="button" id="export-questions-btn" class="btn btn-success py-2 px-4 rounded-lg shadow-sm">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block mr-1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                            <span data-lang-key="export_questions">Export Pertanyaan</span>
+                        </button>
+                        <button type="button" id="import-questions-btn" class="btn btn-secondary py-2 px-4 rounded-lg shadow-sm">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block mr-1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 14 12 9 7 14"></polyline><line x1="12" y1="9" x2="12" y2="21"></line></svg>
+                            <span data-lang-key="import_questions">Import Pertanyaan</span>
+                        </button>
+                        <input type="file" id="import-questions-file" class="hidden" accept=".xlsx, .xls">
+                    </div>
+                     <div class="card bg-gray-50 p-4 mb-6">
+                        <form id="question-management-form" class="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
+                            <div class="md:col-span-2">
+                                <label for="question-month" class="block text-sm font-medium text-gray-700 mb-1" data-lang-key="month">Bulan *</label>
+                                <select id="question-month" required class="w-full p-2 border border-gray-300 rounded-md shadow-sm"></select>
+                            </div>
+                            <div>
+                                <label for="annex-no" class="block text-sm font-medium text-gray-700 mb-1" data-lang-key="annex_no">Annex No. *</label>
+                                <input type="text" id="annex-no" placeholder="Contoh: A.5.12" required class="w-full p-2 border border-gray-300 rounded-md shadow-sm">
+                            </div>
+                             <div>
+                                <label for="question-answer" class="block text-sm font-medium text-gray-700 mb-1" data-lang-key="correct_answer">Jawaban Benar *</label>
+                                <select id="question-answer" required class="w-full p-2 border border-gray-300 rounded-md shadow-sm">
+                                    <option value="YA">YA / YES</option>
+                                    <option value="TIDAK">TIDAK / NO</option>
+                                </select>
+                            </div>
+                            <div class="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="annex-control-id" class="block text-sm font-medium text-gray-700 mb-1" data-lang-key="annex_control_id">Annex Control (Bahasa Indonesia) *</label>
+                                    <textarea id="annex-control-id" data-lang-key-placeholder="placeholder_annex_control" required class="w-full p-2 border border-gray-300 rounded-md shadow-sm" rows="3"></textarea>
+                                </div>
+                                <div>
+                                    <label for="annex-control-en" class="block text-sm font-medium text-gray-700 mb-1" data-lang-key="annex_control_en">Annex Control (English) *</label>
+                                    <textarea id="annex-control-en" data-lang-key-placeholder="placeholder_annex_control_en" required class="w-full p-2 border border-gray-300 rounded-md shadow-sm" rows="3"></textarea>
+                                </div>
+                            </div>
+                            <div class="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="pertanyaan-audit-id" class="block text-sm font-medium text-gray-700 mb-1" data-lang-key="audit_question_id">Pertanyaan Audit (Bahasa Indonesia) *</label>
+                                    <textarea id="pertanyaan-audit-id" data-lang-key-placeholder="placeholder_audit_question" required class="w-full p-2 border border-gray-300 rounded-md shadow-sm" rows="2"></textarea>
+                                </div>
+                                <div>
+                                    <label for="pertanyaan-audit-en" class="block text-sm font-medium text-gray-700 mb-1" data-lang-key="audit_question_en">Audit Question (English) *</label>
+                                    <textarea id="pertanyaan-audit-en" data-lang-key-placeholder="placeholder_audit_question_en" required class="w-full p-2 border border-gray-300 rounded-md shadow-sm" rows="2"></textarea>
+                                </div>
+                            </div>
+                            <div class="md:col-span-2 flex justify-start">
+                                <button type="submit" class="btn btn-primary font-medium py-2 px-4 rounded-lg shadow-sm"><span data-lang-key="add_question">Tambah Pertanyaan</span></button>
+                            </div>
+                        </form>
+                    </div>
+                    <div id="monthly-questions-display" class="space-y-6"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Incorrect Answers -->
+    <div id="details-modal" class="modal-overlay fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 hidden z-50">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <div class="p-6 border-b sticky top-0 bg-white">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-lg font-bold text-gray-800" data-lang-key="modal_wrong_answer_title">Detail Jawaban Salah</h3>
+                    <button id="close-modal-btn" class="text-gray-500 hover:text-gray-800">&times;</button>
+                </div>
+            </div>
+            <div id="modal-content" class="p-6">
+                <!-- Details will be injected here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Generic Modal for Details -->
+    <div id="generic-details-modal" class="modal-overlay fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 hidden z-50">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] flex flex-col">
+            <div class="p-6 border-b sticky top-0 bg-white z-10">
+                <div class="flex justify-between items-center">
+                    <h3 id="generic-modal-title" class="text-lg font-bold text-gray-800">Detail</h3>
+                    <button id="close-generic-modal-btn" class="text-gray-500 hover:text-gray-800 text-3xl leading-none">&times;</button>
+                </div>
+            </div>
+            <div id="generic-modal-content" class="p-6 overflow-y-auto">
+                <!-- Generic details will be injected here -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal for Delete Confirmation -->
+    <div id="confirm-delete-modal" class="modal-overlay fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 hidden z-50">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-md">
+            <div class="p-6">
+                <h3 id="confirm-title" class="text-lg font-bold text-gray-800"></h3>
+                <p id="confirm-message" class="text-gray-600 mt-2"></p>
+            </div>
+            <div class="p-4 bg-gray-50 flex justify-end gap-4 rounded-b-lg">
+                <button id="cancel-delete-btn" class="btn bg-gray-200 text-gray-800 hover:bg-gray-300 py-2 px-4 rounded-lg"><span data-lang-key="cancel_button">Batal</span></button>
+                <button id="confirm-delete-btn" class="btn btn-danger py-2 px-4 rounded-lg"><span data-lang-key="confirm_button">Hapus</span></button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal for Alerts -->
+    <div id="alert-modal" class="modal-overlay fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 hidden z-50">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-sm">
+            <div class="p-6 text-center">
+                <p id="alert-message" class="text-gray-700"></p>
+            </div>
+            <div class="p-4 bg-gray-50 flex justify-center rounded-b-lg">
+                <button id="close-alert-btn" class="btn btn-primary py-2 px-6 rounded-lg">OK</button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- BILINGUAL FEATURE ---
+            const translations = {
+                id: {
+                    app_title: "SELF AUDIT",
+                    app_subtitle: "Sistem Monitoring Self Audit Program Bulanan",
+                    tab_self_audit: "Self Audit",
+                    tab_analytics: "Analitik",
+                    tab_matrix: "Matrix",
+                    tab_data_management: "Manajemen Data",
+                    self_audit_program: "Program Self Audit",
+                    export_template: "Export Template",
+                    export_all_data: "Export Semua Data",
+                    import_audit_data: "Import Data Audit",
+                    delete_all_data: "Hapus Semua Data",
+                    month: "Bulan",
+                    category: "Kategori",
+                    location: "Lokasi",
+                    dept_pj: "Dept/PJ",
+                    pic_name: "Nama PIC",
+                    audit_questions: "Pertanyaan Audit",
+                    save_audit: "Simpan Audit",
+                    select_year: "Pilih Tahun",
+                    select_month: "Pilih Bulan",
+                    select_month_multi: "Pilih Bulan (Bisa lebih dari satu)",
+                    stats_by_filter: "Statistik Berdasarkan Filter",
+                    score_distribution: "Distribusi Score Audit",
+                    monthly_trend: "Trend Score Bulanan (Satu Tahun)",
+                    compliance_summary: "Ringkasan Kepatuhan per Kategori",
+                    compliance_summary_desc: "Ringkasan temuan dan kepatuhan per Kategori.",
+                    total_findings: "Total Temuan",
+                    total_compliant: "Total Sesuai",
+                    compliance_rate: "Tingkat Kepatuhan",
+                    top5_annex_findings: "Top 5 Annex Control yang menjadi temuan",
+                    top5_highest_scores: "Top 5 Score Tertinggi",
+                    top5_lowest_scores: "Top 5 Score Terendah",
+                    audit_data_summary: "Ringkasan Data Audit",
+                    score: "Score",
+                    question_management: "Manajemen Pertanyaan Audit",
+                    export_questions: "Export Pertanyaan",
+                    import_questions: "Import Pertanyaan",
+                    annex_no: "Annex No.",
+                    correct_answer: "Jawaban Benar",
+                    annex_control_id: "Annex Control (Bahasa Indonesia)",
+                    annex_control_en: "Annex Control (English)",
+                    audit_question_id: "Pertanyaan Audit (Bahasa Indonesia)",
+                    audit_question_en: "Audit Question (English)",
+                    add_question: "Tambah Pertanyaan",
+                    modal_wrong_answer_title: "Detail Jawaban Salah",
+                    modal_annex_details_title: "Detail Temuan Annex",
+                    monthly_progress_summary: "Ringkasan Progres Bulanan",
+                    monthly_progress_subtitle: "Lihat progres penyelesaian audit untuk setiap periode.",
+                    matrix_audit_period: "Periode Audit",
+                    matrix_submitted_total: "Auditee Submitted / Total Questions",
+                    matrix_avg_score: "Average Score",
+                    matrix_highest: "Highest",
+                    matrix_lowest: "Lowest",
+                    incorrect_answer_analysis: "Incorrect Answer Analysis",
+                    by_category: "By Category",
+                    // Placeholders
+                    placeholder_dept: "Masukkan departemen/penanggung jawab",
+                    placeholder_pic: "Masukkan nama PIC",
+                    placeholder_annex_control: "Masukkan teks detail kontrol dari ISO",
+                    placeholder_annex_control_en: "Enter ISO control detail text",
+                    placeholder_audit_question: "Masukkan pertanyaan yang mudah dipahami",
+                    placeholder_audit_question_en: "Enter an easy-to-understand question",
+                    select_category: "Pilih kategori",
+                    select_location: "Pilih lokasi",
+                    // Dynamic text
+                    total_audits: "Total Audit",
+                    avg_score: "Rata-rata Score",
+                    highest_score: "Score Tertinggi",
+                    lowest_score: "Score Terendah",
+                    no_data_message: "Belum ada data audit yang tersimpan.",
+                    no_data_for_period: "Belum ada data untuk periode yang dipilih.",
+                    no_finding_data: "Belum ada data temuan.",
+                    not_enough_data: "Data tidak cukup.",
+                    delete_confirm: "Apakah Anda yakin ingin menghapus semua data audit dan pertanyaan? Tindakan ini tidak dapat diurungkan.",
+                    no_questions_to_export: "Tidak ada pertanyaan untuk bulan yang dipilih untuk diekspor sebagai template.",
+                    export_failed: "Gagal mengekspor data.",
+                    template_export_failed: "Gagal mengekspor template.",
+                    question_export_failed: "Gagal mengekspor pertanyaan.",
+                    import_success: "Data audit berhasil diimpor!",
+                    import_questions_success: (imported, skipped) => `${imported} pertanyaan berhasil diimpor. ${skipped} pertanyaan dilewati (duplikat atau data tidak lengkap).`,
+                    import_failed: (msg) => `Gagal mengimpor file: ${msg}`,
+                    file_read_error: "Gagal membaca file.",
+                    duplicate_annex: (annex, month) => `Annex No. ${annex} sudah ada untuk bulan ${month}.`,
+                    no_questions_to_save: (month) => `Tidak dapat menyimpan. Belum ada pertanyaan untuk bulan ${month}.`,
+                    your_answer: "Jawaban Anda",
+                    unanswered: "Tidak Dijawab",
+                    finding_details: "Detail Temuan",
+                    no_findings_available: "Tidak ada detail temuan yang tersedia.",
+                    total_submissions: "Total Submissions",
+                    score_gte_80: "Score ≥ 80%",
+                    score_60_79: "Score 60-79%",
+                    score_lt_60: "Score < 60%",
+                    no_wrong_answers: "Tidak ada jawaban yang salah untuk audit ini.",
+                    answer: "Jawaban",
+                    delete_question_confirm: "Apakah Anda yakin ingin menghapus pertanyaan ini?",
+                    confirm_delete_title: "Konfirmasi Hapus",
+                    confirm_button: "Hapus",
+                    cancel_button: "Batal",
+                    yes: "YA",
+                    no: "TIDAK",
+                    // New Interactive Modal Titles
+                    modal_details_title: "Detail",
+                    audits_in_range: (range) => `Audit dengan Skor ${range}`,
+                    audits_in_month: (month) => `Audit untuk Bulan ${month}`,
+                    audits_for_category: (category) => `Audit untuk Kategori ${category}`,
+                    audits_with_lowest_score: (score) => `Auditee dengan Skor Terendah (${score}%)`,
+                    depts_with_findings: (category) => `Departemen dengan Temuan di ${category}`,
+                    findings_for_annex: (annex) => `Temuan untuk ${annex}`,
+                    audit_details: "Detail Audit Lengkap",
+                    incorrect_answer_details: (question) => `Detail Jawaban Salah: ${question}`,
+                    months: ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"],
+                    months_short: ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"],
+                },
+                en: {
+                    app_title: "SELF AUDIT",
+                    app_subtitle: "Monthly Self Audit Program Monitoring System",
+                    tab_self_audit: "Self Audit",
+                    tab_analytics: "Analytics",
+                    tab_matrix: "Matrix",
+                    tab_data_management: "Data Management",
+                    self_audit_program: "Self Audit Program",
+                    export_template: "Export Template",
+                    export_all_data: "Export All Data",
+                    import_audit_data: "Import Audit Data",
+                    delete_all_data: "Delete All Data",
+                    month: "Month",
+                    category: "Category",
+                    location: "Location",
+                    dept_pj: "Dept/PIC",
+                    pic_name: "PIC Name",
+                    audit_questions: "Audit Questions",
+                    save_audit: "Save Audit",
+                    select_year: "Select Year",
+                    select_month: "Select Month",
+                    select_month_multi: "Select Month(s)",
+                    stats_by_filter: "Statistics by Filter",
+                    score_distribution: "Audit Score Distribution",
+                    monthly_trend: "Monthly Score Trend (One Year)",
+                    compliance_summary: "Compliance Summary by Category",
+                    compliance_summary_desc: "Summary of findings and compliance per category.",
+                    total_findings: "Total Findings",
+                    total_compliant: "Total Compliant",
+                    compliance_rate: "Compliance Rate",
+                    top5_annex_findings: "Top 5 Annex Control Findings",
+                    top5_highest_scores: "Top 5 Highest Scores",
+                    top5_lowest_scores: "Top 5 Lowest Scores",
+                    audit_data_summary: "Audit Data Summary",
+                    score: "Score",
+                    question_management: "Audit Question Management",
+                    export_questions: "Export Questions",
+                    import_questions: "Import Questions",
+                    annex_no: "Annex No.",
+                    correct_answer: "Correct Answer",
+                    annex_control_id: "Annex Control (Indonesian)",
+                    annex_control_en: "Annex Control (English)",
+                    audit_question_id: "Audit Question (Indonesian)",
+                    audit_question_en: "Audit Question (English)",
+                    add_question: "Add Question",
+                    modal_wrong_answer_title: "Incorrect Answer Details",
+                    modal_annex_details_title: "Annex Finding Details",
+                    monthly_progress_summary: "Monthly Progress Summary",
+                    monthly_progress_subtitle: "View audit completion progress for each period.",
+                    matrix_audit_period: "Audit Period",
+                    matrix_submitted_total: "Auditees Submitted / Total Questions",
+                    matrix_avg_score: "Average Score",
+                    matrix_highest: "Highest",
+                    matrix_lowest: "Lowest",
+                    incorrect_answer_analysis: "Incorrect Answer Analysis",
+                    by_category: "By Category",
+                    // Placeholders
+                    placeholder_dept: "Enter department/person in charge",
+                    placeholder_pic: "Enter PIC name",
+                    placeholder_annex_control: "Enter ISO control detail text",
+                    placeholder_annex_control_en: "Enter ISO control detail text",
+                    placeholder_audit_question: "Enter an easy-to-understand question",
+                    placeholder_audit_question_en: "Enter an easy-to-understand question",
+                    select_category: "Select category",
+                    select_location: "Select location",
+                    // Dynamic text
+                    total_audits: "Total Audits",
+                    avg_score: "Average Score",
+                    highest_score: "Highest Score",
+                    lowest_score: "Lowest Score",
+                    no_data_message: "No audit data has been saved yet.",
+                    no_data_for_period: "No data for the selected period.",
+                    no_finding_data: "No finding data available.",
+                    not_enough_data: "Not enough data.",
+                    delete_confirm: "Are you sure you want to delete all audit data and questions? This action cannot be undone.",
+                    no_questions_to_export: "There are no questions for the selected month to export as a template.",
+                    export_failed: "Failed to export data.",
+                    template_export_failed: "Failed to export template.",
+                    question_export_failed: "Failed to export questions.",
+                    import_success: "Audit data imported successfully!",
+                    import_questions_success: (imported, skipped) => `${imported} questions imported successfully. ${skipped} questions skipped (duplicate or incomplete data).`,
+                    import_failed: (msg) => `Failed to import file: ${msg}`,
+                    file_read_error: "Failed to read file.",
+                    duplicate_annex: (annex, month) => `Annex No. ${annex} already exists for ${month}.`,
+                    no_questions_to_save: (month) => `Cannot save. No questions for ${month}.`,
+                    your_answer: "Your Answer",
+                    unanswered: "Unanswered",
+                    finding_details: "Finding Details",
+                    no_findings_available: "No finding details available.",
+                    total_submissions: "Total Submissions",
+                    score_gte_80: "Score ≥ 80%",
+                    score_60_79: "Score 60-79%",
+                    score_lt_60: "Score < 60%",
+                    no_wrong_answers: "No incorrect answers for this audit.",
+                    answer: "Answer",
+                    delete_question_confirm: "Are you sure you want to delete this question?",
+                    confirm_delete_title: "Confirm Deletion",
+                    confirm_button: "Delete",
+                    cancel_button: "Cancel",
+                    yes: "YES",
+                    no: "NO",
+                    // New Interactive Modal Titles
+                    modal_details_title: "Details",
+                    audits_in_range: (range) => `Audits with Score ${range}`,
+                    audits_in_month: (month) => `Audits for ${month}`,
+                    audits_for_category: (category) => `Audits for Category ${category}`,
+                    audits_with_lowest_score: (score) => `Auditees with Lowest Score (${score}%)`,
+                    depts_with_findings: (category) => `Departments with Findings in ${category}`,
+                    findings_for_annex: (annex) => `Findings for ${annex}`,
+                    audit_details: "Full Audit Details",
+                    incorrect_answer_details: (question) => `Incorrect Answer Details: ${question}`,
+                    months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+                    months_short: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Des"],
+                }
+            };
+
+            let currentLanguage = localStorage.getItem('appLanguage') || 'id';
+
+            const setLanguage = (lang) => {
+                const oldLang = currentLanguage;
+                currentLanguage = lang;
+                localStorage.setItem('appLanguage', lang);
+
+                document.documentElement.lang = lang;
+
+                document.querySelectorAll('[data-lang-key]').forEach(el => {
+                    const key = el.getAttribute('data-lang-key');
+                    const translation = translations[lang][key];
+                    if (typeof translation === 'function') {
+                        // Don't attempt to translate functions here, they are handled dynamically
+                    } else if (translation) {
+                        el.textContent = translation;
+                    }
+                });
+
+                document.querySelectorAll('[data-lang-key-placeholder]').forEach(el => {
+                    const key = el.getAttribute('data-lang-key-placeholder');
+                     if (translations[lang][key]) {
+                        el.placeholder = translations[lang][key];
+                    }
+                });
+                
+                document.getElementById('lang-id').classList.toggle('active', lang === 'id');
+                document.getElementById('lang-en').classList.toggle('active', lang === 'en');
+                
+                // Translate selected months for both filters
+                selectedAnalyticsMonths = selectedAnalyticsMonths.map(month => {
+                    const oldIndex = translations[oldLang].months.indexOf(month);
+                    return translations[lang].months[oldIndex];
+                });
+                selectedManagementMonths = selectedManagementMonths.map(month => {
+                    const oldIndex = translations[oldLang].months.indexOf(month);
+                    return translations[lang].months[oldIndex];
+                });
+
+
+                // Re-render components that depend on language
+                populateMonthDropdowns();
+                updateAllViews();
+            };
+
+            // --- CONSTANTS & DATA ---
+            let auditData = JSON.parse(localStorage.getItem('auditData')) || [];
+            let monthlyQuestions = JSON.parse(localStorage.getItem('monthlyQuestions')) || {};
+            let chartInstances = {};
+            let sortConfig = { key: 'id', direction: 'desc' };
+            
+            let selectedAnalyticsYear = new Date().getFullYear();
+            let selectedAnalyticsMonths = [translations[currentLanguage].months[new Date().getMonth()]]; 
+            let selectedManagementMonths = [...translations[currentLanguage].months];
+            
+            let isAnalyticsInitialized = false;
+            let isManagementTabInitialized = false;
+            let isMatrixTabInitialized = false;
+
+            // --- ELEMENTS ---
+            const tabSelfAudit = document.getElementById('tab-self-audit');
+            const tabAnalytics = document.getElementById('tab-analytics');
+            const tabMatrix = document.getElementById('tab-matrix');
+            const tabManajemenData = document.getElementById('tab-manajemen-data');
+            const contentSelfAudit = document.getElementById('content-self-audit');
+            const contentAnalytics = document.getElementById('content-analytics');
+            const contentMatrix = document.getElementById('content-matrix');
+            const contentManajemenData = document.getElementById('content-manajemen-data');
+            const questionsContainer = document.getElementById('questions-container');
+            const auditForm = document.getElementById('audit-form');
+            const auditDataTable = document.getElementById('audit-data-table');
+            const noDataMessage = document.getElementById('no-data-message');
+            const statCardsContainer = document.getElementById('stat-cards');
+            const managementStatCardsContainer = document.getElementById('management-stat-cards');
+            const deleteAllDataBtn = document.getElementById('delete-all-data');
+            const bulanSelect = document.getElementById('bulan');
+            const questionManagementForm = document.getElementById('question-management-form');
+            const monthlyQuestionsDisplay = document.getElementById('monthly-questions-display');
+            const questionMonthSelect = document.getElementById('question-month');
+            const exportTemplateBtn = document.getElementById('export-template-btn');
+            const exportDataBtn = document.getElementById('export-data-btn');
+            const importAuditDataBtn = document.getElementById('import-audit-data-btn');
+            const importAuditFileInput = document.getElementById('import-audit-file');
+            const exportQuestionsBtn = document.getElementById('export-questions-btn');
+            const importQuestionsBtn = document.getElementById('import-questions-btn');
+            const importQuestionsFileInput = document.getElementById('import-questions-file');
+            const top5List = document.getElementById('top-5-list');
+            const bottom5List = document.getElementById('bottom-5-list');
+            const detailsModal = document.getElementById('details-modal');
+            const closeModalBtn = document.getElementById('close-modal-btn');
+            const modalContent = document.getElementById('modal-content');
+            
+            const analyticsYearFilter = document.getElementById('analytics-year-filter');
+            const analyticsMonthFilter = document.getElementById('analytics-month-filter');
+            
+            const genericDetailsModal = document.getElementById('generic-details-modal');
+            const closeGenericModalBtn = document.getElementById('close-generic-modal-btn');
+            const genericModalTitle = document.getElementById('generic-modal-title');
+            const genericModalContent = document.getElementById('generic-modal-content');
+            
+            const tabsContainer = document.getElementById('tabs-container');
+            const analyticsStatCardsContainer = document.getElementById('analytics-stat-cards');
+            const managementMonthFilter = document.getElementById('management-month-filter');
+            const managementTableHead = document.getElementById('management-table-head');
+            
+            const confirmDeleteModal = document.getElementById('confirm-delete-modal');
+            const confirmDeleteBtn = document.getElementById('confirm-delete-btn');
+            const cancelDeleteBtn = document.getElementById('cancel-delete-btn');
+            const alertModal = document.getElementById('alert-modal');
+            const closeAlertBtn = document.getElementById('close-alert-btn');
+            const confirmTitle = document.getElementById('confirm-title');
+            const confirmMessage = document.getElementById('confirm-message');
+            const matrixTableBody = document.getElementById('matrix-table-body');
+            const matrixMonthFilter = document.getElementById('matrix-month-filter');
+
+
+            // --- FUNCTIONS ---
+
+            const getTranslatedText = (textObject, lang) => {
+                if (typeof textObject === 'object' && textObject !== null) {
+                    return textObject[lang] || textObject.id || textObject.en || '';
+                }
+                return textObject || '';
+            };
+
+            const saveState = () => {
+                localStorage.setItem('auditData', JSON.stringify(auditData));
+                localStorage.setItem('monthlyQuestions', JSON.stringify(monthlyQuestions));
+            };
+
+            const populateMonthDropdowns = () => {
+                const currentMonthIndex = new Date().getMonth();
+                const MONTHS = translations[currentLanguage].months;
+                [bulanSelect, questionMonthSelect, matrixMonthFilter].forEach(select => {
+                    const selectedValue = select.value;
+                    select.innerHTML = '';
+                    MONTHS.forEach((month, index) => {
+                        const option = document.createElement('option');
+                        option.value = month;
+                        option.textContent = month;
+                        select.appendChild(option);
+                    });
+                    
+                    if (selectedValue && MONTHS.includes(selectedValue)) {
+                        select.value = selectedValue;
+                    } else {
+                        select.selectedIndex = currentMonthIndex;
+                    }
+                });
+            };
+
+            const renderQuestions = (month) => {
+                questionsContainer.innerHTML = '';
+                const internalMonth = translations['id'].months[translations[currentLanguage].months.indexOf(month)];
+                const questions = monthlyQuestions[internalMonth] || [];
+                if (questions.length === 0) {
+                    questionsContainer.innerHTML = `<div class="text-center p-4 bg-yellow-100 text-yellow-800 rounded-md">${translations[currentLanguage].no_questions_to_save(month)}</div>`;
+                    return;
+                }
+
+                questions.forEach((q, index) => {
+                    const questionHTML = `
+                        <div class="card p-4 border-l-4 border-gray-200">
+                            <div>
+                                <p class="text-sm text-gray-600 font-semibold">${index + 1}. ${getTranslatedText(q.text, currentLanguage)}</p>
+                                <p class="text-gray-800 font-medium mt-2 ml-4">${getTranslatedText(q.displayText, currentLanguage)}</p>
+                            </div>
+                            <div class="mt-3 space-x-6 ml-4">
+                                <label class="inline-flex items-center">
+                                    <input type="radio" class="form-radio text-blue-600" name="question_${q.id}" value="YA" required>
+                                    <span class="ml-2 text-gray-700">${translations[currentLanguage].yes}</span>
+                                </label>
+                                <label class="inline-flex items-center">
+                                    <input type="radio" class="form-radio text-blue-600" name="question_${q.id}" value="TIDAK" required>
+                                    <span class="ml-2 text-gray-700">${translations[currentLanguage].no}</span>
+                                </label>
+                            </div>
+                        </div>
+                    `;
+                    questionsContainer.innerHTML += questionHTML;
+                });
+            };
+
+            const updateSortIndicators = () => {
+                document.querySelectorAll('th[data-sort-key]').forEach(th => {
+                    const indicator = th.querySelector('span:last-child');
+                    if (th.dataset.sortKey === sortConfig.key) {
+                        indicator.textContent = sortConfig.direction === 'asc' ? ' ▲' : ' ▼';
+                    } else {
+                        indicator.textContent = '';
+                    }
+                });
+            };
+
+            const renderAuditData = (dataToRender) => {
+                if (!dataToRender) {
+                    console.error("renderAuditData called with undefined data. This should not happen.");
+                    return;
+                }
+                auditDataTable.innerHTML = '';
+                if (dataToRender.length === 0) {
+                    noDataMessage.innerHTML = `<p>${translations[currentLanguage].no_data_message}</p>`;
+                    noDataMessage.classList.remove('hidden');
+                    auditDataTable.closest('table').classList.add('hidden');
+                } else {
+                    noDataMessage.classList.add('hidden');
+                    auditDataTable.closest('table').classList.remove('hidden');
+                    
+                    let dataToSort = [...dataToRender];
+                    dataToSort.sort((a, b) => {
+                        let valA = a[sortConfig.key];
+                        let valB = b[sortConfig.key];
+
+                        if (sortConfig.key === 'bulan') {
+                            valA = translations['id'].months.indexOf(valA); // Always sort by Indonesian month index
+                            valB = translations['id'].months.indexOf(valB);
+                        } else if (typeof valA === 'string') {
+                            valA = valA.toLowerCase();
+                            valB = valB.toLowerCase();
+                        }
+
+                        if (valA < valB) return sortConfig.direction === 'asc' ? -1 : 1;
+                        if (valA > valB) return sortConfig.direction === 'asc' ? 1 : -1;
+                        return 0;
+                    });
+
+                    dataToSort.forEach(data => {
+                        const scoreClass = data.score >= 80 ? 'score-green' : data.score >= 60 ? 'score-yellow' : 'score-red';
+                        const row = document.createElement('tr');
+                        row.className = 'hover:bg-gray-50 clickable-row';
+                        row.dataset.auditId = data.id;
+                        row.innerHTML = `
+                                <td class="py-3 px-4 text-sm text-gray-700">${translations[currentLanguage].months[translations['id'].months.indexOf(data.bulan)]} ${data.tahun || ''}</td>
+                                <td class="py-3 px-4 text-sm text-gray-700">${data.kategori}</td>
+                                <td class="py-3 px-4 text-sm text-gray-700">${data.dept}</td>
+                                <td class="py-3 px-4 text-sm text-gray-700">${data.lokasi}</td>
+                                <td class="py-3 px-4 text-sm text-gray-700">${data.pic}</td>
+                                <td class="py-3 px-4 text-sm text-gray-700" data-action="view-score">
+                                    <span class="score-badge ${scoreClass}">${data.score}%</span>
+                                </td>
+                        `;
+                        auditDataTable.appendChild(row);
+                    });
+                }
+                updateSortIndicators();
+            };
+            
+            const calculateStats = (data) => {
+                const scores = Array.isArray(data) ? data.map(d => d.score) : [];
+                const totalAudits = scores.length;
+                if (totalAudits === 0) return { total: 0, avg: 0, max: 0, min: 0 };
+                const totalScore = scores.reduce((sum, score) => sum + score, 0);
+                const avgScore = totalScore / totalAudits;
+                const maxScore = Math.max(...scores);
+                const minScore = Math.min(...scores);
+                return { total: totalAudits, avg: Math.round(avgScore), max: maxScore, min: minScore };
+            };
+
+             const calculateStatsFromScores = (scores) => {
+                const total = scores.length;
+                if (total === 0) return { total: 0, avg: 0, max: 0, min: 0 };
+                const totalScore = scores.reduce((sum, score) => sum + score, 0);
+                const avgScore = totalScore / total;
+                const maxScore = Math.max(...scores);
+                const minScore = Math.min(...scores);
+                return { total: total, avg: Math.round(avgScore), max: maxScore, min: minScore };
+            };
+            
+            const generateStatCardsHTML = (stats) => {
+                 return `
+                    <div class="card p-4 flex items-center"><div class="p-3 rounded-full bg-blue-100 mr-4"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg></div><div><p class="text-gray-500" data-lang-key="total_audits">${translations[currentLanguage].total_audits}</p><p class="text-2xl font-bold text-gray-800">${stats.total}</p></div></div>
+                    <div class="card p-4 flex items-center"><div class="p-3 rounded-full bg-blue-100 mr-4"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="4"></line><polyline points="6 14 12 20 18 14"></polyline></svg></div><div><p class="text-gray-500" data-lang-key="avg_score">${translations[currentLanguage].avg_score}</p><p class="text-2xl font-bold text-gray-800">${stats.avg}%</p></div></div>
+                    <div class="card p-4 flex items-center"><div class="p-3 rounded-full bg-green-100 mr-4"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg></div><div><p class="text-gray-500" data-lang-key="highest_score">${translations[currentLanguage].highest_score}</p><p class="text-2xl font-bold text-green-600">${stats.max}%</p></div></div>
+                    <div class="card p-4 flex items-center"><div class="p-3 rounded-full bg-red-100 mr-4"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg></div><div><p class="text-gray-500" data-lang-key="lowest_score">${translations[currentLanguage].lowest_score}</p><p class="text-2xl font-bold text-red-600">${stats.min}%</p></div></div>`;
+            };
+
+            const renderTopStatCards = (data) => {
+                const dataToUse = data || auditData; // Use provided data or fallback to global
+                const stats = calculateStats(dataToUse);
+                statCardsContainer.innerHTML = generateStatCardsHTML(stats);
+            };
+
+            const renderManagementStatCards = (dataToRender) => {
+                const total = dataToRender.length;
+                const score80plus = dataToRender.filter(d => d.score >= 80).length;
+                const score60to79 = dataToRender.filter(d => d.score >= 60 && d.score < 80).length;
+                const scoreBelow60 = dataToRender.filter(d => d.score < 60).length;
+                managementStatCardsContainer.innerHTML = `
+                    <div class="card p-4"><p class="text-gray-500" data-lang-key="total_submissions">${translations[currentLanguage].total_submissions}</p><p class="text-2xl font-bold text-gray-800">${total}</p></div>
+                    <div class="card p-4"><p class="text-gray-500" data-lang-key="score_gte_80">${translations[currentLanguage].score_gte_80}</p><p class="text-2xl font-bold text-green-600">${score80plus}</p></div>
+                    <div class="card p-4"><p class="text-gray-500" data-lang-key="score_60_79">${translations[currentLanguage].score_60_79}</p><p class="text-2xl font-bold text-yellow-600">${score60to79}</p></div>
+                    <div class="card p-4"><p class="text-gray-500" data-lang-key="score_lt_60">${translations[currentLanguage].score_lt_60}</p><p class="text-2xl font-bold text-red-600">${scoreBelow60}</p></div>`;
+            };
+
+            const renderQuestionManagement = () => {
+                monthlyQuestionsDisplay.innerHTML = '';
+                const internalMonths = translations['id'].months;
+                const displayMonths = translations[currentLanguage].months;
+
+                Object.keys(monthlyQuestions).sort((a, b) => internalMonths.indexOf(a) - internalMonths.indexOf(b)).forEach(internalMonth => {
+                    const questions = monthlyQuestions[internalMonth] || [];
+                    if (questions.length > 0) {
+                        const monthIndex = internalMonths.indexOf(internalMonth);
+                        const displayMonth = displayMonths[monthIndex];
+
+                        let questionsHTML = `
+                            <div class="month-header flex justify-between items-center cursor-pointer p-2 hover:bg-gray-50 rounded-md">
+                                <h4 class="text-md font-semibold text-gray-700">${displayMonth}</h4>
+                                <svg class="w-5 h-5 transition-transform transform text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </div>
+                            <div class="questions-list hidden mt-2 space-y-2 pl-4">
+                        `;
+                        questions.forEach((q, index) => {
+                             const correctAnswerText = q.correctAnswer === 'YA' ? translations[currentLanguage].yes : translations[currentLanguage].no;
+                            questionsHTML += `
+                                <div class="text-sm text-gray-600 flex justify-between items-start p-2 border-b last:border-b-0">
+                                    <div>
+                                        <p class="font-semibold text-gray-800">${getTranslatedText(q.text, currentLanguage)}</p>
+                                        <p class="text-xs text-gray-500 mt-1 pl-2">${getTranslatedText(q.displayText, currentLanguage)} (<span data-lang-key="answer">${translations[currentLanguage].answer}</span>: ${correctAnswerText})</p>
+                                    </div>
+                                    <button data-month="${displayMonth}" data-index="${index}" class="delete-question-btn text-red-500 hover:text-red-700 text-xs font-semibold p-1 flex-shrink-0 ml-2">${translations[currentLanguage].confirm_button}</button>
+                                </div>`;
+                        });
+                        questionsHTML += `</div>`;
+                        const monthContainer = document.createElement('div');
+                        monthContainer.className = 'card p-4';
+                        monthContainer.innerHTML = questionsHTML;
+                        monthlyQuestionsDisplay.appendChild(monthContainer);
+                    }
+                });
+            };
+            
+            const updateAllViews = () => {
+                renderQuestionManagement();
+                renderQuestions(bulanSelect.value);
+
+                const activeTabId = document.querySelector('.tab-button.active').id;
+                if (activeTabId === 'tab-analytics') {
+                    updateAnalyticsView();
+                } else if (activeTabId === 'tab-manajemen-data') {
+                    updateManagementView();
+                } else {
+                    renderTopStatCards(); // For other tabs, show global stats
+                    if (activeTabId === 'tab-matrix') {
+                        updateMatrixView();
+                    }
+                }
+            };
+
+            const switchTab = (activeTab) => {
+                const tabs = {
+                    'self-audit': { btn: tabSelfAudit, content: contentSelfAudit },
+                    'analytics': { btn: tabAnalytics, content: contentAnalytics },
+                    'matrix': { btn: tabMatrix, content: contentMatrix },
+                    'manajemen-data': { btn: tabManajemenData, content: contentManajemenData }
+                };
+
+                Object.values(tabs).forEach(tab => {
+                    tab.btn.classList.remove('active');
+                    tab.content.classList.add('hidden');
+                });
+
+                tabs[activeTab].btn.classList.add('active');
+                tabs[activeTab].content.classList.remove('hidden');
+
+                if (activeTab === 'analytics') {
+                    if (!isAnalyticsInitialized) {
+                        updateAnalyticsView();
+                        isAnalyticsInitialized = true;
+                    } else {
+                        updateAnalyticsView();
+                    }
+                } else if (activeTab === 'manajemen-data') {
+                    if (!isManagementTabInitialized) {
+                        updateManagementView();
+                        isManagementTabInitialized = true;
+                    } else {
+                        updateManagementView();
+                    }
+                } else {
+                    renderTopStatCards(); // Revert to global stats for non-filter tabs
+                    if (activeTab === 'matrix') {
+                         updateMatrixView();
+                    }
+                }
+            };
+            
+            const setInitialTitle = () => {
+                const today = new Date();
+                const year = today.getFullYear();
+                document.getElementById('audit-month-year').textContent = `${year}`;
+            };
+
+            // --- ANALYTICS & MANAGEMENT VIEW FUNCTIONS ---
+            const updateAnalyticsView = () => {
+                renderAnalyticsFilters();
+                
+                const dataForTrend = auditData.filter(d => d.tahun === selectedAnalyticsYear);
+                const dataForMonths = dataForTrend.filter(d => selectedAnalyticsMonths.includes(translations[currentLanguage].months[translations['id'].months.indexOf(d.bulan)]));
+
+                renderTopStatCards(dataForMonths);
+
+                const filteredStats = calculateStats(dataForMonths);
+                analyticsStatCardsContainer.innerHTML = generateStatCardsHTML(filteredStats);
+
+                renderScoreDistributionChart(dataForMonths);
+                renderMonthlyTrendChart(dataForTrend); 
+                renderCategoryAnalysisTable(dataForMonths);
+                renderTopBottomLists(dataForMonths);
+            };
+
+            const updateManagementView = () => {
+                renderManagementFilters();
+                const filteredData = auditData.filter(d => selectedManagementMonths.includes(translations[currentLanguage].months[translations['id'].months.indexOf(d.bulan)]));
+                
+                renderTopStatCards(filteredData);
+
+                renderAuditData(filteredData);
+                renderManagementStatCards(filteredData);
+            };
+
+            const updateMatrixView = () => {
+                matrixTableBody.innerHTML = '';
+                const monthlySummary = {};
+
+                auditData.forEach(audit => {
+                    const periodKey = `${audit.bulan} ${audit.tahun}`;
+                    if (!monthlySummary[periodKey]) {
+                        monthlySummary[periodKey] = {
+                            submissions: 0,
+                            totalQuestions: (monthlyQuestions[audit.bulan] || []).length,
+                            scores: []
+                        };
+                    }
+                    monthlySummary[periodKey].submissions++;
+                    monthlySummary[periodKey].scores.push(audit.score);
+                });
+
+                const sortedPeriods = Object.keys(monthlySummary).sort((a, b) => {
+                    const [monthA, yearA] = a.split(' ');
+                    const [monthB, yearB] = b.split(' ');
+                    
+                    const indexA = translations['id'].months.indexOf(monthA);
+                    const indexB = translations['id'].months.indexOf(monthB);
+
+                    if (yearA !== yearB) {
+                        return yearB - yearA;
+                    }
+                    return indexB - indexA;
+                });
+
+                sortedPeriods.forEach(period => {
+                    const data = monthlySummary[period];
+                    const stats = calculateStatsFromScores(data.scores);
+                    const [month, year] = period.split(' ');
+                    const displayMonth = translations[currentLanguage].months[translations['id'].months.indexOf(month)];
+
+                    const scoreClass = stats.avg >= 80 ? 'score-green' : stats.avg >= 60 ? 'score-yellow' : 'score-red';
+                    
+                    const row = document.createElement('tr');
+                    row.className = 'hover:bg-gray-50';
+                    row.innerHTML = `
+                        <td class="py-3 px-4 text-sm font-medium text-gray-800">${displayMonth} ${year}</td>
+                        <td class="py-3 px-4 text-sm text-gray-700">${data.submissions} / ${data.totalQuestions}</td>
+                        <td class="py-3 px-4 text-sm text-gray-700"><span class="score-badge ${scoreClass}">${stats.avg}%</span></td>
+                        <td class="py-3 px-4 text-sm font-semibold text-green-600">${stats.max}%</td>
+                        <td class="py-3 px-4 text-sm font-semibold text-red-600 clickable-row" data-action="view-lowest-score" data-period="${period}" data-score="${stats.min}">${stats.min}%</td>
+                    `;
+                    matrixTableBody.appendChild(row);
+                });
+
+                // Also update the incorrect answer charts
+                renderMatrixIncorrectAnswerCharts();
+            };
+
+            const renderAnalyticsFilters = () => {
+                const years = [...new Set(auditData.map(d => d.tahun))];
+                const currentYear = new Date().getFullYear();
+                if (!years.includes(currentYear)) {
+                    years.push(currentYear);
+                }
+                years.sort((a, b) => b - a);
+                
+                analyticsYearFilter.innerHTML = years.map(year => `
+                    <button class="filter-btn ${year === selectedAnalyticsYear ? 'active' : ''}" data-year="${year}">${year}</button>
+                `).join('');
+
+                const MONTHS_SHORT = translations[currentLanguage].months_short;
+                analyticsMonthFilter.innerHTML = translations[currentLanguage].months.map((month, index) => `
+                    <button class="filter-btn ${selectedAnalyticsMonths.includes(month) ? 'active' : ''}" data-month="${month}">${MONTHS_SHORT[index]}</button>
+                `).join('');
+            };
+
+            const renderManagementFilters = () => {
+                const MONTHS_SHORT = translations[currentLanguage].months_short;
+                managementMonthFilter.innerHTML = translations[currentLanguage].months.map((month, index) => `
+                    <button class="filter-btn ${selectedManagementMonths.includes(month) ? 'active' : ''}" data-month="${month}">${MONTHS_SHORT[index]}</button>
+                `).join('');
+            };
+
+            const renderScoreDistributionChart = (data) => {
+                const ctx = document.getElementById('scoreDistributionChart').getContext('2d');
+                const ranges = { '0-20': 0, '21-40': 0, '41-60': 0, '61-80': 0, '81-100': 0 };
+                data.forEach(d => {
+                    if (d.score <= 20) ranges['0-20']++;
+                    else if (d.score <= 40) ranges['21-40']++;
+                    else if (d.score <= 60) ranges['41-60']++;
+                    else if (d.score <= 80) ranges['61-80']++;
+                    else ranges['81-100']++;
+                });
+
+                if (chartInstances.scoreDistribution) chartInstances.scoreDistribution.destroy();
+                chartInstances.scoreDistribution = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys(ranges),
+                        datasets: [{
+                            label: translations[currentLanguage].total_audits,
+                            data: Object.values(ranges),
+                            backgroundColor: 'rgba(37, 99, 235, 0.8)',
+                            borderColor: 'rgba(37, 99, 235, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: { 
+                        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } },
+                        plugins: { datalabels: { display: false } },
+                        onClick: (e, elements) => {
+                            if (elements.length > 0) {
+                                const elementIndex = elements[0].index;
+                                const rangeLabel = chartInstances.scoreDistribution.data.labels[elementIndex];
+                                const [min, max] = rangeLabel.split('-').map(Number);
+                                const filteredAudits = data.filter(d => d.score >= min && d.score <= max);
+                                const title = translations[currentLanguage].audits_in_range(rangeLabel);
+                                showGenericDetailsModal(title, createAuditListHTML(filteredAudits));
+                            }
+                        }
+                    }
+                });
+            };
+
+            const renderMonthlyTrendChart = (data) => {
+                const ctx = document.getElementById('monthlyTrendChart').getContext('2d');
+                const monthlyAvg = {};
+                translations['id'].months.forEach(month => {
+                    const auditsForMonth = data.filter(d => d.bulan === month);
+                    if (auditsForMonth.length > 0) {
+                        const totalScore = auditsForMonth.reduce((sum, d) => sum + d.score, 0);
+                        monthlyAvg[month] = totalScore / auditsForMonth.length;
+                    } else {
+                        monthlyAvg[month] = null;
+                    }
+                });
+                
+                const displayMonths = translations[currentLanguage].months;
+                const dataPoints = translations['id'].months.map(m => monthlyAvg[m]);
+
+                if (chartInstances.monthlyTrend) chartInstances.monthlyTrend.destroy();
+                chartInstances.monthlyTrend = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: displayMonths,
+                        datasets: [{
+                            label: translations[currentLanguage].avg_score,
+                            data: dataPoints,
+                            fill: false,
+                            borderColor: 'rgb(75, 192, 192)',
+                            tension: 0.1,
+                            spanGaps: true
+                        }]
+                    },
+                     options: { 
+                        scales: { y: { beginAtZero: true, max: 100 } },
+                        plugins: { datalabels: { display: false } },
+                        onClick: (e, elements) => {
+                            if (elements.length > 0) {
+                                const elementIndex = elements[0].index;
+                                const internalMonth = translations['id'].months[elementIndex];
+                                const displayMonth = translations[currentLanguage].months[elementIndex];
+                                const filteredAudits = data.filter(d => d.bulan === internalMonth);
+                                const title = translations[currentLanguage].audits_in_month(displayMonth);
+                                showGenericDetailsModal(title, createAuditListHTML(filteredAudits));
+                            }
+                        }
+                     }
+                });
+            };
+
+            const renderCategoryAnalysisTable = (data) => {
+                const container = document.getElementById('category-analysis-table-body');
+                container.innerHTML = '';
+
+                const categoryStats = {};
+
+                data.forEach(audit => {
+                    const category = audit.kategori;
+                    if (!category) return;
+
+                    if (!categoryStats[category]) {
+                        categoryStats[category] = { findings: 0, compliant: 0, audits: [] };
+                    }
+
+                    categoryStats[category].audits.push(audit);
+                    const questionsForMonth = monthlyQuestions[audit.bulan] || [];
+                    questionsForMonth.forEach(q => {
+                        if (audit.answers.hasOwnProperty(q.id)) {
+                            if (audit.answers[q.id] === q.correctAnswer) {
+                                categoryStats[category].compliant++;
+                            } else {
+                                categoryStats[category].findings++;
+                            }
+                        }
+                    });
+                });
+
+                Object.keys(categoryStats).sort().forEach(category => {
+                    const stats = categoryStats[category];
+                    const totalAnswers = stats.findings + stats.compliant;
+                    if (totalAnswers === 0) return;
+
+                    const complianceRate = Math.round((stats.compliant / totalAnswers) * 100);
+
+                    const row = document.createElement('div');
+                    row.className = 'flex items-center p-3 border-b last:border-b-0 text-sm clickable-row hover:bg-gray-50';
+                    row.dataset.category = category;
+                    row.innerHTML = `
+                        <div class="w-1/4 font-semibold text-gray-800">${category}</div>
+                        <div class="w-1/4 text-center font-bold text-red-600">${stats.findings}</div>
+                        <div class="w-1/4 text-center font-bold text-green-600">${stats.compliant}</div>
+                        <div class="w-1/4 flex items-center justify-end space-x-3 pr-2">
+                            <span class="font-bold text-gray-700 w-10 text-right">${complianceRate}%</span>
+                            <div class="flex-1 bg-gray-200 rounded-full h-2.5">
+                                <div class="bg-blue-600 h-2.5 rounded-full" style="width: ${complianceRate}%"></div>
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(row);
+                });
+
+                if (Object.keys(categoryStats).length === 0) {
+                    container.innerHTML = `<p class="text-center text-gray-500 p-4">${translations[currentLanguage].no_data_for_period}</p>`;
+                }
+            };
+            
+            const renderMatrixIncorrectAnswerCharts = () => {
+                const selectedMonth = matrixMonthFilter.value;
+                const internalMonth = translations['id'].months[translations[currentLanguage].months.indexOf(selectedMonth)];
+                const dataForMonth = auditData.filter(d => d.bulan === internalMonth);
+                const annexErrorTotals = {};
+
+                dataForMonth.forEach(audit => {
+                    const userAnswers = audit.answers;
+                    const questionsForMonth = monthlyQuestions[audit.bulan] || [];
+                    questionsForMonth.forEach(q => {
+                        if (userAnswers[q.id] !== q.correctAnswer) {
+                            const annexKey = q.id;
+                            if (!annexErrorTotals[annexKey]) {
+                                annexErrorTotals[annexKey] = {
+                                    questionText: getTranslatedText(q.text, currentLanguage),
+                                    questionFullText: getTranslatedText(q.displayText, currentLanguage),
+                                    count: 0,
+                                    audits: []
+                                };
+                            }
+                            annexErrorTotals[annexKey].count++;
+                            annexErrorTotals[annexKey].audits.push({
+                                pic: audit.pic,
+                                answer: userAnswers[q.id] || translations[currentLanguage].unanswered,
+                            });
+                        }
+                    });
+                });
+
+                const sortedAnnexErrors = Object.entries(annexErrorTotals).sort(([, a], [, b]) => b.count - a.count);
+
+                // Bar Chart (By Category)
+                const barCtx = document.getElementById('matrix-bar-chart').getContext('2d');
+                if (chartInstances.matrixBar) chartInstances.matrixBar.destroy();
+                chartInstances.matrixBar = new Chart(barCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: sortedAnnexErrors.map(item => item[1].questionText),
+                        datasets: [{
+                            label: translations[currentLanguage].total_findings,
+                            data: sortedAnnexErrors.map(item => item[1].count),
+                            backgroundColor: ['#EF4444', '#F97316', '#F59E0B', '#EAB308', '#84CC16'],
+                            borderColor: ['#DC2626', '#EA580C', '#D97706', '#CA8A04', '#65A30D'],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        scales: { x: { beginAtZero: true, ticks: { stepSize: 5 } } },
+                        plugins: { legend: { display: false } },
+                        onClick: (e, elements) => {
+                            if (elements.length > 0) {
+                                const annexData = sortedAnnexErrors[elements[0].index][1];
+                                showIncorrectAnswerDetailsModal(annexData);
+                            }
+                        }
+                    }
+                });
+
+                // Doughnut Chart (Incorrect Answer Analysis) - This will now be the same as the bar chart but in doughnut form.
+                const doughnutCtx = document.getElementById('matrix-doughnut-chart').getContext('2d');
+                if (chartInstances.matrixDoughnut) chartInstances.matrixDoughnut.destroy();
+                chartInstances.matrixDoughnut = new Chart(doughnutCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: sortedAnnexErrors.map(item => item[1].questionText),
+                        datasets: [{
+                            label: translations[currentLanguage].total_findings,
+                            data: sortedAnnexErrors.map(item => item[1].count),
+                            backgroundColor: ['#EF4444', '#F97316', '#F59E0B', '#EAB308', '#84CC16', '#22C55E', '#10B981', '#14B8A6', '#06B6D4', '#0EA5E9'],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'right' } },
+                        onClick: (e, elements) => {
+                            if (elements.length > 0) {
+                                const annexData = sortedAnnexErrors[elements[0].index][1];
+                                showIncorrectAnswerDetailsModal(annexData);
+                            }
+                        }
+                    }
+                });
+            };
+
+
+            const renderTopBottomLists = (data) => {
+                const sortedData = [...data].sort((a, b) => b.score - a.score);
+                const top5 = sortedData.slice(0, 5);
+                const bottom5 = sortedData.slice(-5).reverse();
+                const notEnoughDataText = `<p class="text-sm text-gray-500">${translations[currentLanguage].not_enough_data}</p>`;
+
+                top5List.innerHTML = top5.length > 0 ? top5.map((d, i) => `
+                    <div class="p-3 rounded-lg flex justify-between items-center bg-gray-50">
+                        <div class="flex items-center">
+                            <span class="mr-3 text-green-600 font-bold bg-green-200 rounded-full w-6 h-6 flex items-center justify-center text-xs">#${i+1}</span>
+                            <div>
+                                <p class="font-semibold text-sm text-gray-800">${d.pic}</p>
+                                <p class="text-xs text-gray-500">${d.kategori} • ${d.dept} • ${d.lokasi}</p>
+                            </div>
+                        </div>
+                        <p class="font-bold text-lg text-green-600">${d.score}%</p>
+                    </div>
+                `).join('') : notEnoughDataText;
+
+                bottom5List.innerHTML = bottom5.length > 0 ? bottom5.map((d, i) => `
+                     <div class="p-3 rounded-lg flex justify-between items-center bg-red-50 hover:bg-red-100 clickable-row" data-audit-id="${d.id}">
+                        <div class="flex items-center">
+                            <span class="mr-3 text-red-600 font-bold bg-red-200 rounded-full w-6 h-6 flex items-center justify-center text-xs">#${i+1}</span>
+                            <div>
+                                <p class="font-semibold text-sm text-gray-800">${d.pic}</p>
+                                <p class="text-xs text-gray-500">${d.kategori} • ${d.dept} • ${d.lokasi}</p>
+                            </div>
+                        </div>
+                        <p class="font-bold text-lg text-red-600">${d.score}%</p>
+                    </div>
+                `).join('') : notEnoughDataText;
+            };
+
+
+            // --- EVENT LISTENERS ---
+            tabsContainer.addEventListener('click', (e) => {
+                const clickedTab = e.target.closest('.tab-button');
+                if (!clickedTab) return;
+
+                if (clickedTab.id === 'tab-self-audit') {
+                    switchTab('self-audit');
+                } else if (clickedTab.id === 'tab-analytics') {
+                    switchTab('analytics');
+                } else if (clickedTab.id === 'tab-matrix') {
+                    switchTab('matrix');
+                } else if (clickedTab.id === 'tab-manajemen-data') {
+                    switchTab('manajemen-data');
+                }
+            });
+            
+            bulanSelect.addEventListener('change', (e) => {
+                renderQuestions(e.target.value);
+            });
+
+            deleteAllDataBtn.addEventListener('click', () => {
+                showConfirm({
+                    titleKey: 'confirm_delete_title',
+                    messageKey: 'delete_confirm',
+                    onConfirm: () => {
+                        auditData = [];
+                        monthlyQuestions = {};
+                        sortConfig = { key: 'id', direction: 'desc' };
+                        saveState();
+                        updateAllViews();
+                    }
+                });
+            });
+
+            auditForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const formData = new FormData(auditForm);
+                const selectedMonth = formData.get('bulan');
+                const internalMonth = translations['id'].months[translations[currentLanguage].months.indexOf(selectedMonth)];
+                const questionsForMonth = monthlyQuestions[internalMonth] || [];
+                const currentYear = new Date().getFullYear();
+
+                if(questionsForMonth.length === 0) {
+                    showAlert(translations[currentLanguage].no_questions_to_save(selectedMonth));
+                    return;
+                }
+
+                let correctAnswersCount = 0;
+                const userAnswers = {};
+                questionsForMonth.forEach(q => {
+                    const userAnswer = formData.get(`question_${q.id}`);
+                    userAnswers[q.id] = userAnswer;
+                    if (userAnswer === q.correctAnswer) {
+                        correctAnswersCount++;
+                    }
+                });
+                
+                const score = questionsForMonth.length > 0 ? Math.round((correctAnswersCount / questionsForMonth.length) * 100) : 0;
+
+                const newAuditEntry = {
+                    id: Date.now(),
+                    tahun: currentYear, 
+                    bulan: internalMonth,
+                    kategori: formData.get('kategori'),
+                    dept: formData.get('dept-pj'),
+                    lokasi: formData.get('lokasi'),
+                    pic: formData.get('nama-pic'),
+                    score: score,
+                    answers: userAnswers
+                };
+
+                auditData.push(newAuditEntry);
+                saveState();
+                
+                auditForm.reset();
+                populateMonthDropdowns();
+                renderQuestions(bulanSelect.value);
+                updateAllViews();
+                switchTab('analytics');
+            });
+
+            questionManagementForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const month = document.getElementById('question-month').value;
+                const annexNo = document.getElementById('annex-no').value.trim();
+                const annexControlId = document.getElementById('annex-control-id').value.trim();
+                const annexControlEn = document.getElementById('annex-control-en').value.trim();
+                const pertanyaanAuditId = document.getElementById('pertanyaan-audit-id').value.trim();
+                const pertanyaanAuditEn = document.getElementById('pertanyaan-audit-en').value.trim();
+                const correctAnswer = document.getElementById('question-answer').value;
+                
+                const internalMonth = translations['id'].months[translations[currentLanguage].months.indexOf(month)];
+
+                if (!monthlyQuestions[internalMonth]) {
+                    monthlyQuestions[internalMonth] = [];
+                }
+
+                if (monthlyQuestions[internalMonth].some(q => q.id === annexNo)) {
+                    showAlert(translations[currentLanguage].duplicate_annex(annexNo, month));
+                    return; 
+                }
+
+                monthlyQuestions[internalMonth].push({
+                    id: annexNo,
+                    text: { id: annexControlId, en: annexControlEn },
+                    displayText: { id: pertanyaanAuditId, en: pertanyaanAuditEn },
+                    correctAnswer: correctAnswer
+                });
+
+                saveState();
+                updateAllViews();
+                if(bulanSelect.value === month){
+                    renderQuestions(month);
+                }
+                questionManagementForm.reset();
+                populateMonthDropdowns();
+            });
+
+            monthlyQuestionsDisplay.addEventListener('click', (e) => {
+                const header = e.target.closest('.month-header');
+                if (header) {
+                    const content = header.nextElementSibling;
+                    const icon = header.querySelector('svg');
+                    content.classList.toggle('hidden');
+                    icon.classList.toggle('rotate-180');
+                    return;
+                }
+
+                const deleteButton = e.target.closest('.delete-question-btn');
+                if(deleteButton) {
+                    showConfirm({
+                        titleKey: 'confirm_delete_title',
+                        messageKey: 'delete_question_confirm',
+                        onConfirm: () => {
+                            const month = deleteButton.dataset.month;
+                            const index = parseInt(deleteButton.dataset.index, 10);
+                            const internalMonth = translations['id'].months[translations[currentLanguage].months.indexOf(month)];
+                            monthlyQuestions[internalMonth].splice(index, 1);
+                            saveState();
+                            updateAllViews();
+                        }
+                    });
+                }
+            });
+            
+            managementTableHead.addEventListener('click', (e) => {
+                const header = e.target.closest('th[data-sort-key]');
+                if (!header) return;
+
+                const key = header.dataset.sortKey;
+                if (sortConfig.key === key) {
+                    sortConfig.direction = sortConfig.direction === 'asc' ? 'desc' : 'asc';
+                } else {
+                    sortConfig.key = key;
+                    sortConfig.direction = 'asc';
+                }
+                updateManagementView();
+            });
+            
+            analyticsYearFilter.addEventListener('click', (e) => {
+                const button = e.target.closest('.filter-btn');
+                if (button && button.dataset.year) {
+                    selectedAnalyticsYear = parseInt(button.dataset.year, 10);
+                    updateAnalyticsView();
+                }
+            });
+
+            analyticsMonthFilter.addEventListener('click', (e) => {
+                const button = e.target.closest('.filter-btn');
+                if (button && button.dataset.month) {
+                    const clickedMonth = button.dataset.month;
+                    const monthIndex = selectedAnalyticsMonths.indexOf(clickedMonth);
+
+                    if (monthIndex > -1) {
+                        if (selectedAnalyticsMonths.length > 1) {
+                            selectedAnalyticsMonths.splice(monthIndex, 1);
+                        }
+                    } else {
+                        selectedAnalyticsMonths.push(clickedMonth);
+                    }
+                    updateAnalyticsView();
+                }
+            });
+            
+            managementMonthFilter.addEventListener('click', (e) => {
+                const button = e.target.closest('.filter-btn');
+                if (button && button.dataset.month) {
+                    const clickedMonth = button.dataset.month;
+                    const monthIndex = selectedManagementMonths.indexOf(clickedMonth);
+
+                    if (monthIndex > -1) {
+                        if (selectedManagementMonths.length > 1) {
+                            selectedManagementMonths.splice(monthIndex, 1);
+                        }
+                    } else {
+                        selectedManagementMonths.push(clickedMonth);
+                    }
+                    updateManagementView();
+                }
+            });
+            
+            matrixMonthFilter.addEventListener('change', renderMatrixIncorrectAnswerCharts);
+
+
+            // --- EXPORT/IMPORT LOGIC ---
+            exportTemplateBtn.addEventListener('click', () => {
+                try {
+                    const selectedMonth = bulanSelect.value;
+                    const internalMonth = translations['id'].months[translations[currentLanguage].months.indexOf(selectedMonth)];
+                    const questionsForMonth = monthlyQuestions[internalMonth] || [];
+                    
+                    if (questionsForMonth.length === 0) {
+                        showAlert(translations[currentLanguage].no_questions_to_export);
+                        return;
+                    }
+
+                    const wb = XLSX.utils.book_new();
+                    const auditHeaders = ['bulan', 'kategori', 'dept', 'lokasi', 'pic'];
+                    questionsForMonth.forEach(q => auditHeaders.push(q.id));
+                    const auditWS = XLSX.utils.aoa_to_sheet([auditHeaders]);
+                    XLSX.utils.book_append_sheet(wb, auditWS, "Data Audit Template");
+                    
+                    XLSX.writeFile(wb, `Template_Audit_${selectedMonth}.xlsx`);
+                } catch (error) {
+                    console.error("Template Export failed:", error);
+                    showAlert(translations[currentLanguage].template_export_failed);
+                }
+            });
+            
+            exportDataBtn.addEventListener('click', () => {
+                try {
+                    const wb = XLSX.utils.book_new();
+                    const auditWS = XLSX.utils.json_to_sheet(auditData);
+                    XLSX.utils.book_append_sheet(wb, auditWS, "Data Audit");
+                    XLSX.writeFile(wb, "SelfAudit_Data.xlsx");
+                } catch (error) {
+                    console.error("Export failed:", error);
+                    showAlert(translations[currentLanguage].export_failed);
+                }
+            });
+
+            exportQuestionsBtn.addEventListener('click', () => {
+                 try {
+                    const wb = XLSX.utils.book_new();
+                    const flatQuestions = [];
+                    for (const month in monthlyQuestions) {
+                        monthlyQuestions[month].forEach(q => {
+                            flatQuestions.push({
+                                bulan: month,
+                                annexNo: q.id,
+                                annexControl_id: q.text.id,
+                                annexControl_en: q.text.en,
+                                pertanyaanAudit_id: q.displayText.id,
+                                pertanyaanAudit_en: q.displayText.en,
+                                correctAnswer: q.correctAnswer
+                            });
+                        });
+                    }
+                    const questionsWS = XLSX.utils.json_to_sheet(flatQuestions);
+                    XLSX.utils.book_append_sheet(wb, questionsWS, "Pertanyaan Audit");
+                    XLSX.writeFile(wb, "Daftar_Pertanyaan_Audit.xlsx");
+                } catch (error) {
+                    console.error("Export Pertanyaan failed:", error);
+                    showAlert(translations[currentLanguage].question_export_failed);
+                }
+            });
+
+            importAuditDataBtn.addEventListener('click', () => importAuditFileInput.click());
+            importAuditFileInput.addEventListener('change', (e) => { handleImport(e.target.files[0], 'audit'); e.target.value = null; });
+            
+            importQuestionsBtn.addEventListener('click', () => importQuestionsFileInput.click());
+            importQuestionsFileInput.addEventListener('change', (e) => { handleImport(e.target.files[0], 'questions'); e.target.value = null; });
+
+
+            const handleImport = (file, type) => {
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    try {
+                        const data = event.target.result;
+                        const workbook = XLSX.read(data, { type: 'binary' });
+                        
+                        if (type === 'audit') {
+                            const sheetName = workbook.SheetNames[0];
+                            const ws = workbook.Sheets[sheetName];
+                            const jsonData = XLSX.utils.sheet_to_json(ws);
+                            
+                            const newAuditData = jsonData.map(row => {
+                                const selectedMonth = row.bulan;
+                                if (!selectedMonth) return null;
+
+                                const questionsForMonth = monthlyQuestions[selectedMonth] || [];
+                                if (questionsForMonth.length === 0) {
+                                    return { ...row, score: 0, id: Date.now() + Math.random(), answers: {} };
+                                }
+
+                                let correctAnswersCount = 0;
+                                const userAnswers = {};
+                                questionsForMonth.forEach(q => {
+                                    const userAnswer = row[q.id];
+                                    userAnswers[q.id] = userAnswer;
+                                    if (userAnswer && userAnswer.toString().trim().toUpperCase() === q.correctAnswer.toUpperCase()) {
+                                        correctAnswersCount++;
+                                    }
+                                });
+
+                                const score = questionsForMonth.length > 0 ? Math.round((correctAnswersCount / questionsForMonth.length) * 100) : 0;
+
+                                return {
+                                    id: Date.now() + Math.random(),
+                                    tahun: row.tahun || new Date().getFullYear(),
+                                    bulan: row.bulan,
+                                    kategori: row.kategori,
+                                    dept: row.dept,
+                                    lokasi: row.lokasi,
+                                    pic: row.pic,
+                                    score: score,
+                                    answers: userAnswers
+                                };
+                            }).filter(item => item !== null);
+
+                            auditData = [...auditData, ...newAuditData];
+                            saveState();
+                            updateAllViews();
+                            showAlert(translations[currentLanguage].import_success);
+                        } else if (type === 'questions') {
+                             const sheetName = "Pertanyaan Audit";
+                             if (!workbook.SheetNames.includes(sheetName)) throw new Error(`Sheet "${sheetName}" tidak ditemukan.`);
+                            const ws = workbook.Sheets[sheetName];
+                            const jsonData = XLSX.utils.sheet_to_json(ws);
+                            
+                            let importedCount = 0;
+                            let skippedCount = 0;
+                            jsonData.forEach(row => {
+                                const month = row.bulan;
+                                const id = row.annexNo || row.id;
+                                const textId = row.annexControl_id;
+                                const textEn = row.annexControl_en;
+                                const displayTextId = row.pertanyaanAudit_id;
+                                const displayTextEn = row.pertanyaanAudit_en;
+                                const correctAnswer = row.correctAnswer;
+
+                                if (!month || !id || !textId || !textEn || !displayTextId || !displayTextEn || !correctAnswer) {
+                                    console.warn("Skipping row due to missing data:", row);
+                                    skippedCount++;
+                                    return;
+                                }
+                                if (!monthlyQuestions[month]) monthlyQuestions[month] = [];
+                                
+                                if (!monthlyQuestions[month].some(q => q.id === id)) {
+                                     monthlyQuestions[month].push({ 
+                                         id: id.toString(), 
+                                         text: { id: textId, en: textEn }, 
+                                         displayText: { id: displayTextId, en: displayTextEn }, 
+                                         correctAnswer: correctAnswer 
+                                    });
+                                     importedCount++;
+                                } else {
+                                    console.warn(`Duplicate Annex No. ${id} found for ${month} during import. Skipping.`);
+                                    skippedCount++;
+                                }
+                            });
+                            
+                            saveState();
+                            updateAllViews();
+                            renderQuestions(bulanSelect.value);
+                            showAlert(translations[currentLanguage].import_questions_success(importedCount, skippedCount));
+                        }
+                    } catch (error) {
+                         console.error("Import failed:", error);
+                         showAlert(translations[currentLanguage].import_failed(error.message));
+                    }
+                };
+                reader.onerror = (error) => {
+                    console.error("File reading error:", error);
+                    showAlert(translations[currentLanguage].file_read_error);
+                };
+                reader.readAsBinaryString(file);
+            };
+
+            // --- MODAL LOGIC ---
+             const showAlert = (message) => {
+                document.getElementById('alert-message').textContent = message;
+                alertModal.classList.remove('hidden');
+            };
+
+            const showConfirm = ({ titleKey, messageKey, onConfirm }) => {
+                confirmTitle.textContent = translations[currentLanguage][titleKey];
+                confirmMessage.textContent = translations[currentLanguage][messageKey];
+                
+                const newConfirmBtn = confirmDeleteBtn.cloneNode(true);
+                confirmDeleteBtn.parentNode.replaceChild(newConfirmBtn, confirmDeleteBtn);
+
+                newConfirmBtn.addEventListener('click', () => {
+                    onConfirm();
+                    closeConfirmDeleteModal();
+                }, { once: true });
+
+                confirmDeleteModal.classList.remove('hidden');
+            };
+
+            const openModalWrongAnswers = (auditId) => {
+                const audit = auditData.find(d => d.id == auditId);
+                if (!audit) return;
+
+                const questions = monthlyQuestions[audit.bulan] || [];
+                const incorrectAnswers = questions.filter(q => audit.answers[q.id] !== q.correctAnswer);
+
+                if (incorrectAnswers.length === 0) {
+                    modalContent.innerHTML = `<p class="text-gray-600">${translations[currentLanguage].no_wrong_answers}</p>`;
+                } else {
+                    modalContent.innerHTML = incorrectAnswers.map(q => `
+                        <div class="mb-4 pb-4 border-b last:border-b-0">
+                            <p class="font-semibold text-gray-800">${getTranslatedText(q.text, currentLanguage)}</p>
+                            <p class="text-sm text-gray-600 mt-1">${getTranslatedText(q.displayText, currentLanguage)}</p>
+                            <p class="text-sm mt-2">${translations[currentLanguage].your_answer}: <span class="font-bold text-red-600">${audit.answers[q.id] || translations[currentLanguage].unanswered}</span></p>
+                            <p class="text-sm">${translations[currentLanguage].correct_answer}: <span class="font-bold text-green-600">${q.correctAnswer}</span></p>
+                        </div>
+                    `).join('');
+                }
+                detailsModal.classList.remove('hidden');
+            };
+            
+            const showIncorrectAnswerDetailsModal = (annexData) => {
+                const title = translations[currentLanguage].incorrect_answer_details(annexData.questionText);
+                let content = `<p class="mb-4 font-semibold">${annexData.questionFullText}</p>`;
+                content += '<ul class="list-disc pl-5 space-y-1">';
+                annexData.audits.forEach(audit => {
+                    content += `<li>${audit.pic} (answered: <span class="font-bold text-red-600">${audit.answer}</span>)</li>`;
+                });
+                content += '</ul>';
+                showGenericDetailsModal(title, content);
+            };
+
+
+            const closeModalWrongAnswers = () => {
+                detailsModal.classList.add('hidden');
+            };
+
+            const showGenericDetailsModal = (title, contentHTML) => {
+                genericModalTitle.textContent = title;
+                genericModalContent.innerHTML = contentHTML;
+                genericDetailsModal.classList.remove('hidden');
+            };
+
+            const closeGenericDetailsModal = () => {
+                genericDetailsModal.classList.add('hidden');
+            };
+
+            const createAuditListHTML = (audits) => {
+                if (!audits || audits.length === 0) {
+                    return `<p>${translations[currentLanguage].no_data_for_period}</p>`;
+                }
+                let html = `<div class="overflow-x-auto"><table class="min-w-full bg-white">
+                    <thead class="bg-gray-50"><tr>
+                        <th class="py-2 px-3 text-left text-xs font-medium text-gray-500 uppercase">${translations[currentLanguage].pic_name}</th>
+                        <th class="py-2 px-3 text-left text-xs font-medium text-gray-500 uppercase">${translations[currentLanguage].dept_pj}</th>
+                        <th class="py-2 px-3 text-left text-xs font-medium text-gray-500 uppercase">${translations[currentLanguage].location}</th>
+                        <th class="py-2 px-3 text-left text-xs font-medium text-gray-500 uppercase">${translations[currentLanguage].score}</th>
+                    </tr></thead><tbody class="divide-y divide-gray-200">`;
+                
+                audits.forEach(audit => {
+                    const scoreClass = audit.score >= 80 ? 'score-green' : audit.score >= 60 ? 'score-yellow' : 'score-red';
+                    html += `<tr class="hover:bg-gray-50">
+                        <td class="py-2 px-3 text-sm text-gray-700">${audit.pic}</td>
+                        <td class="py-2 px-3 text-sm text-gray-700">${audit.dept}</td>
+                        <td class="py-2 px-3 text-sm text-gray-700">${audit.lokasi}</td>
+                        <td class="py-2 px-3 text-sm text-gray-700"><span class="score-badge ${scoreClass}">${audit.score}%</span></td>
+                    </tr>`;
+                });
+
+                html += `</tbody></table></div>`;
+                return html;
+            };
+
+            const closeConfirmDeleteModal = () => {
+                confirmDeleteModal.classList.add('hidden');
+            };
+
+            // --- CLICK HANDLERS ---
+            bottom5List.addEventListener('click', (e) => {
+                const item = e.target.closest('.clickable-row');
+                if (item) {
+                    openModalWrongAnswers(item.dataset.auditId);
+                }
+            });
+
+            closeModalBtn.addEventListener('click', closeModalWrongAnswers);
+            detailsModal.addEventListener('click', (e) => {
+                if (e.target === detailsModal) {
+                    closeModalWrongAnswers();
+                }
+            });
+
+            closeGenericModalBtn.addEventListener('click', closeGenericDetailsModal);
+            genericDetailsModal.addEventListener('click', (e) => {
+                if (e.target === genericDetailsModal) {
+                    closeGenericDetailsModal();
+                }
+            });
+            
+            cancelDeleteBtn.addEventListener('click', closeConfirmDeleteModal);
+            confirmDeleteBtn.addEventListener('click', () => {
+                // The actual onConfirm logic is now set dynamically
+            });
+            
+            closeAlertBtn.addEventListener('click', () => alertModal.classList.add('hidden'));
+            alertModal.addEventListener('click', (e) => {
+                if(e.target === alertModal) {
+                    alertModal.classList.add('hidden');
+                }
+            });
+
+            document.getElementById('lang-id').addEventListener('click', () => setLanguage('id'));
+            document.getElementById('lang-en').addEventListener('click', () => setLanguage('en'));
+
+            auditDataTable.addEventListener('click', (e) => {
+                const row = e.target.closest('tr');
+                if (!row) return;
+                const auditId = row.dataset.auditId;
+                const actionCell = e.target.closest('td');
+
+                if (actionCell && actionCell.dataset.action === 'view-score') {
+                    openModalWrongAnswers(auditId);
+                } else {
+                    const audit = auditData.find(d => d.id == auditId);
+                    if (!audit) return;
+                    let content = `<div class="space-y-2">`;
+                    content += `<div><strong class="text-gray-600">${translations[currentLanguage].month}:</strong> ${translations[currentLanguage].months[translations['id'].months.indexOf(audit.bulan)]} ${audit.tahun}</div>`;
+                    content += `<div><strong class="text-gray-600">${translations[currentLanguage].category}:</strong> ${audit.kategori}</div>`;
+                    content += `<div><strong class="text-gray-600">${translations[currentLanguage].dept_pj}:</strong> ${audit.dept}</div>`;
+                    content += `<div><strong class="text-gray-600">${translations[currentLanguage].pic_name}:</strong> ${audit.pic}</div>`;
+                    content += `<div><strong class="text-gray-600">${translations[currentLanguage].location}:</strong> ${audit.lokasi}</div>`;
+                    content += `<div><strong class="text-gray-600">${translations[currentLanguage].score}:</strong> ${audit.score}%</div>`;
+                    content += `</div>`;
+                    showGenericDetailsModal(translations[currentLanguage].audit_details, content);
+                }
+            });
+
+            matrixTableBody.addEventListener('click', (e) => {
+                const cell = e.target.closest('td');
+                if (!cell || cell.dataset.action !== 'view-lowest-score') return;
+                
+                const period = cell.dataset.period;
+                const lowestScore = parseInt(cell.dataset.score, 10);
+                const [internalMonth, year] = period.split(' ');
+
+                const auditsWithLowestScore = auditData.filter(audit => 
+                    audit.bulan === internalMonth && 
+                    audit.tahun == year &&
+                    audit.score === lowestScore
+                );
+                
+                const title = translations[currentLanguage].audits_with_lowest_score(lowestScore);
+                showGenericDetailsModal(title, createAuditListHTML(auditsWithLowestScore));
+            });
+
+            document.getElementById('category-analysis-table-body').addEventListener('click', (e) => {
+                const row = e.target.closest('.clickable-row');
+                if (!row) return;
+                const category = row.dataset.category;
+                const dataForMonths = auditData.filter(d => 
+                    d.tahun === selectedAnalyticsYear && 
+                    selectedAnalyticsMonths.includes(translations[currentLanguage].months[translations['id'].months.indexOf(d.bulan)])
+                );
+                const auditsForCategory = dataForMonths.filter(audit => audit.kategori === category);
+                const title = translations[currentLanguage].audits_for_category(category);
+                showGenericDetailsModal(title, createAuditListHTML(auditsForCategory));
+            });
+
+
+            // --- INITIALIZATION ---
+            setLanguage(currentLanguage); // Set initial language
+            setInitialTitle();
+            switchTab('self-audit');
+            renderTopStatCards(); // Initial render of top stats
+        });
+    </script>
+</body>
+</html>
